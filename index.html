@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChurnSense — FinTech Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0d1117;
+  --bg2:      #161b22;
+  --bg3:      #1c2333;
+  --border:   #30363d;
+  --border2:  #21262d;
+  --text:     #e6edf3;
+  --text2:    #8b949e;
+  --text3:    #484f58;
+  --green:    #3fb950;
+  --yellow:   #d29922;
+  --red:      #f85149;
+  --blue:     #58a6ff;
+  --purple:   #bc8cff;
+  --orange:   #ffa657;
+  --green-bg: rgba(63,185,80,0.1);
+  --yellow-bg:rgba(210,153,34,0.12);
+  --red-bg:   rgba(248,81,73,0.1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;font-size:13px}
+
+/* ── TOPBAR ── */
+.topbar{
+  height:52px;background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 24px;
+  position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{
+  width:28px;height:28px;background:linear-gradient(135deg,#58a6ff,#bc8cff);
+  border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+.logo-text{font-family:'Fraunces',serif;font-size:17px;font-style:italic;letter-spacing:-0.02em}
+.mode-switcher{
+  display:flex;background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;padding:3px;gap:2px;
+}
+.mode-btn{
+  padding:5px 16px;border:none;background:transparent;color:var(--text2);
+  font-family:'Manrope',sans-serif;font-size:12px;font-weight:600;
+  border-radius:6px;cursor:pointer;transition:all .2s;letter-spacing:.02em;
+}
+.mode-btn.active{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.topbar-right{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:.08em}
+
+/* ── APP SHELL ── */
+.app{display:flex;height:calc(100vh - 52px)}
+
+/* ── LEFT PANEL ── */
+.left{
+  width:380px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);
+  overflow-y:auto;display:flex;flex-direction:column;
+}
+.left::-webkit-scrollbar{width:4px}
+.left::-webkit-scrollbar-track{background:transparent}
+.left::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.panel-head{padding:20px 20px 0;border-bottom:1px solid var(--border2);padding-bottom:16px}
+.panel-head h2{font-family:'Fraunces',serif;font-size:18px;font-style:italic;font-weight:300;margin-bottom:4px}
+.panel-head p{color:var(--text2);font-size:11px;line-height:1.6}
+
+.form-body{padding:16px 20px;flex:1}
+
+/* SECTION */
+.fsec{margin-bottom:20px}
+.fsec-title{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--text3);
+  margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.fsec-title::after{content:'';flex:1;height:1px;background:var(--border2)}
+
+/* FIELD */
+.field{margin-bottom:12px}
+.field-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.field-label{font-size:11px;font-weight:600;color:var(--text2)}
+.field-val{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--blue)}
+
+/* SLIDER */
+input[type=range]{
+  width:100%;height:2px;background:var(--border);border-radius:1px;
+  -webkit-appearance:none;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:14px;height:14px;
+  background:var(--text);border-radius:50%;cursor:pointer;
+  border:2px solid var(--bg2);box-shadow:0 0 0 1px var(--blue);
+  transition:box-shadow .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{box-shadow:0 0 0 4px rgba(88,166,255,.2)}
+.range-ends{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3);margin-top:3px}
+
+/* TOGGLE */
+.toggle-row{display:flex;gap:6px}
+.tog{
+  flex:1;padding:7px 8px;border:1px solid var(--border);background:transparent;
+  color:var(--text2);font-family:'Manrope',sans-serif;font-size:11px;font-weight:600;
+  border-radius:6px;cursor:pointer;transition:all .15s;text-align:center;
+}
+.tog:hover{border-color:var(--text2);color:var(--text)}
+.tog.on{background:rgba(88,166,255,.12);border-color:var(--blue);color:var(--blue)}
+
+/* SELECT */
+select{
+  width:100%;padding:8px 10px;background:var(--bg3);border:1px solid var(--border);
+  color:var(--text);font-family:'Manrope',sans-serif;font-size:12px;
+  border-radius:6px;outline:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238b949e' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;appearance:none;
+}
+select:focus{border-color:var(--blue)}
+
+/* PRESETS */
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px}
+.preset{
+  padding:10px 6px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;cursor:pointer;text-align:center;transition:all .2s;
+}
+.preset:hover{border-color:var(--blue);background:rgba(88,166,255,.06)}
+.preset-emoji{font-size:18px;display:block;margin-bottom:3px}
+.preset-label{font-size:10px;font-weight:700;color:var(--text2)}
+.preset-sub{font-size:9px;margin-top:2px}
+
+/* PREDICT BTN */
+.predict-btn{
+  width:100%;margin:0 0 20px;padding:13px;
+  background:linear-gradient(135deg,#1f6feb,#388bfd);
+  border:none;border-radius:8px;color:#fff;
+  font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;transition:all .2s;letter-spacing:.02em;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.predict-btn:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 4px 20px rgba(56,139,253,.35)}
+.predict-btn:active{transform:translateY(0)}
+
+/* ── BATCH PANEL ── */
+.batch-body{padding:20px;flex:1;display:flex;flex-direction:column;gap:14px}
+.upload-zone{
+  border:2px dashed var(--border);border-radius:10px;padding:32px 20px;
+  text-align:center;cursor:pointer;transition:all .2s;
+  background:var(--bg3);
+}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--blue);background:rgba(88,166,255,.05)}
+.upload-icon{font-size:36px;margin-bottom:10px}
+.upload-title{font-weight:700;font-size:14px;margin-bottom:4px}
+.upload-sub{color:var(--text2);font-size:11px;line-height:1.6}
+#csv-input{display:none}
+.sample-btn{
+  padding:8px 16px;background:transparent;border:1px solid var(--border);
+  color:var(--text2);border-radius:6px;cursor:pointer;font-family:'Manrope',sans-serif;
+  font-size:11px;font-weight:600;transition:all .15s;margin-top:10px;
+}
+.sample-btn:hover{border-color:var(--blue);color:var(--blue)}
+.batch-info{
+  background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:14px;font-size:11px;color:var(--text2);line-height:1.8;
+}
+.batch-info code{
+  font-family:'IBM Plex Mono',monospace;background:var(--bg);
+  padding:1px 5px;border-radius:3px;color:var(--orange);font-size:10px;
+}
+
+/* ── RIGHT PANEL ── */
+.right{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:20px}
+.right::-webkit-scrollbar{width:4px}
+.right::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* EMPTY STATE */
+.empty{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;gap:12px;opacity:.5;
+}
+.empty-icon{font-size:48px}
+.empty h3{font-family:'Fraunces',serif;font-size:22px;font-style:italic;font-weight:300}
+.empty p{font-size:12px;color:var(--text2);max-width:260px;line-height:1.6}
+
+/* SCORE CARD */
+.score-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:12px;
+  overflow:hidden;
+}
+.score-top{
+  padding:24px 28px;display:flex;align-items:center;gap:28px;
+  border-bottom:1px solid var(--border2);
+}
+.prob-ring-wrap{flex-shrink:0;position:relative;width:120px;height:120px}
+.prob-ring-wrap svg{width:120px;height:120px}
+.ring-track{fill:none;stroke:var(--bg3);stroke-width:10}
+.ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset .9s cubic-bezier(.4,0,.2,1),stroke .4s}
+.ring-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.ring-pct{font-family:'Fraunces',serif;font-size:28px;font-style:italic;font-weight:600;line-height:1}
+.ring-label{font-size:9px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;margin-top:2px;color:var(--text2)}
+
+.score-info{flex:1}
+.risk-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 14px;
+  border-radius:100px;font-size:12px;font-weight:700;letter-spacing:.05em;margin-bottom:10px;
+}
+.risk-pill.low{background:var(--green-bg);color:var(--green);border:1px solid rgba(63,185,80,.25)}
+.risk-pill.medium{background:var(--yellow-bg);color:var(--yellow);border:1px solid rgba(210,153,34,.3)}
+.risk-pill.high{background:var(--red-bg);color:var(--red);border:1px solid rgba(248,81,73,.25)}
+.pill-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+.score-heading{font-family:'Fraunces',serif;font-size:20px;font-style:italic;font-weight:300;margin-bottom:6px}
+.score-action{font-size:12px;color:var(--text2);line-height:1.6;border-left:2px solid;padding-left:10px}
+.score-action.low{border-color:var(--green)}
+.score-action.medium{border-color:var(--yellow)}
+.score-action.high{border-color:var(--red)}
+
+/* MODEL VOTES */
+.votes-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:16px 20px}
+.vote-card{background:var(--bg3);border-radius:8px;padding:12px 10px;text-align:center;border:1px solid var(--border2)}
+.vote-card.winner{background:var(--bg);border-color:var(--blue)}
+.vote-model{font-size:9px;font-weight:700;letter-spacing:.06em;color:var(--text3);text-transform:uppercase;margin-bottom:6px}
+.vote-card.winner .vote-model{color:var(--blue)}
+.vote-pct{font-family:'Fraunces',serif;font-size:22px;font-style:italic;margin-bottom:4px}
+.vote-bar-bg{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:5px}
+.vote-bar{height:100%;border-radius:2px;transition:width .8s ease}
+.vote-verdict{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+
+/* SIGNALS */
+.signals-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 20px 16px}
+.sig{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:12px;transition:border-color .2s}
+.sig.danger{border-color:rgba(248,81,73,.3);background:rgba(248,81,73,.04)}
+.sig.safe{border-color:rgba(63,185,80,.3);background:rgba(63,185,80,.04)}
+.sig-icon{font-size:16px;margin-bottom:6px}
+.sig-name{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.sig-val{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500}
+.sig.danger .sig-val{color:var(--red)}
+.sig.safe .sig-val{color:var(--green)}
+.sig.neutral .sig-val{color:var(--text)}
+
+/* ENG FEATURES */
+.eng-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 20px 20px}
+.eng-card{background:var(--bg3);border-radius:8px;padding:12px;border:1px solid var(--border2)}
+.eng-name{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.eng-val{font-family:'Fraunces',serif;font-size:24px;font-style:italic;color:var(--purple);margin-bottom:2px}
+.eng-desc{font-size:9px;color:var(--text3);line-height:1.5}
+
+/* SEC TITLE */
+.sec-title{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--text3);
+  padding:0 20px;margin-top:4px;margin-bottom:8px;display:flex;align-items:center;gap:8px;
+}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border2)}
+
+/* ── BATCH RESULTS ── */
+.batch-results{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.batch-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.batch-header h3{font-family:'Fraunces',serif;font-size:16px;font-style:italic;font-weight:300}
+.batch-stats{display:flex;gap:16px}
+.bstat{text-align:center}
+.bstat-val{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600}
+.bstat-lbl{font-size:9px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase}
+
+.batch-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border2)}
+.bsum{padding:14px 20px;background:var(--bg2);text-align:center}
+.bsum-count{font-family:'Fraunces',serif;font-size:28px;font-style:italic}
+.bsum-label{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.bsum.high .bsum-count{color:var(--red)}
+.bsum.med .bsum-count{color:var(--yellow)}
+.bsum.low .bsum-count{color:var(--green)}
+
+table{width:100%;border-collapse:collapse}
+th{
+  padding:10px 14px;font-size:9px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text3);text-align:left;
+  border-bottom:1px solid var(--border);background:var(--bg3);position:sticky;top:0;
+}
+td{padding:10px 14px;border-bottom:1px solid var(--border2);font-size:12px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(88,166,255,.03)}
+.tbl-wrap{max-height:380px;overflow-y:auto}
+.tbl-wrap::-webkit-scrollbar{width:4px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:100px;font-size:10px;font-weight:700}
+.chip.high{background:var(--red-bg);color:var(--red)}
+.chip.medium{background:var(--yellow-bg);color:var(--yellow)}
+.chip.low{background:var(--green-bg);color:var(--green)}
+.chip-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+.export-btn{
+  margin:12px 20px;padding:8px 16px;background:var(--bg3);border:1px solid var(--border);
+  color:var(--text2);border-radius:6px;cursor:pointer;font-family:'Manrope',sans-serif;
+  font-size:11px;font-weight:600;transition:all .15s;display:inline-flex;align-items:center;gap:6px;
+}
+.export-btn:hover{border-color:var(--green);color:var(--green)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:fadeUp .35s ease both}
+.anim-1{animation-delay:.05s}
+.anim-2{animation-delay:.1s}
+.anim-3{animation-delay:.15s}
+.anim-4{animation-delay:.2s}
+
+@media(max-width:900px){
+  .app{flex-direction:column}
+  .left{width:100%;max-height:60vh}
+  .votes-grid{grid-template-columns:repeat(3,1fr)}
+  .signals-grid,.eng-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">🏦</div>
+    <span class="logo-text">ChurnSense</span>
+  </div>
+  <div class="mode-switcher">
+    <button class="mode-btn active" onclick="switchMode('single')">⚡ Single Customer</button>
+    <button class="mode-btn" onclick="switchMode('batch')">📂 Batch / CSV Upload</button>
+  </div>
+  <div class="topbar-right">FINTECH · 5-MODEL ENSEMBLE</div>
+</div>
+
+<div class="app">
+
+  <!-- ══ LEFT PANEL ══ -->
+  <div class="left">
+
+    <!-- SINGLE MODE -->
+    <div id="single-panel">
+      <div class="panel-head">
+        <h2>Customer Profile</h2>
+        <p>Adjust sliders and toggles, then click Predict to get a live churn score from the 5-model ensemble.</p>
+      </div>
+      <div class="form-body">
+
+        <!-- PRESETS -->
+        <div class="fsec">
+          <div class="fsec-title">Quick Presets</div>
+          <div class="presets">
+            <div class="preset" onclick="loadPreset('happy')">
+              <span class="preset-emoji">😊</span>
+              <span class="preset-label">Happy</span>
+              <span class="preset-sub" style="color:var(--green)">Low risk</span>
+            </div>
+            <div class="preset" onclick="loadPreset('atrisk')">
+              <span class="preset-emoji">😟</span>
+              <span class="preset-label">At Risk</span>
+              <span class="preset-sub" style="color:var(--yellow)">Medium</span>
+            </div>
+            <div class="preset" onclick="loadPreset('leaving')">
+              <span class="preset-emoji">🚨</span>
+              <span class="preset-label">Leaving</span>
+              <span class="preset-sub" style="color:var(--red)">High risk</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PERSONAL -->
+        <div class="fsec">
+          <div class="fsec-title">Personal</div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">Age</span><span class="field-val" id="v-age">34 yrs</span></div>
+            <input type="range" id="s-age" min="18" max="75" value="34" oninput="sv('age',this.value,' yrs')">
+            <div class="range-ends"><span>18</span><span>75</span></div>
+          </div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">Tenure</span><span class="field-val" id="v-tenure">8 mo</span></div>
+            <input type="range" id="s-tenure" min="1" max="120" value="8" oninput="sv('tenure',this.value,' mo')">
+            <div class="range-ends"><span>1 mo</span><span>10 yr</span></div>
+          </div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">Credit Score</span><span class="field-val" id="v-credit">680</span></div>
+            <input type="range" id="s-credit" min="300" max="850" value="680" oninput="sv('credit',this.value,'')">
+            <div class="range-ends"><span>300 Poor</span><span>850 Excellent</span></div>
+          </div>
+        </div>
+
+        <!-- ACCOUNT -->
+        <div class="fsec">
+          <div class="fsec-title">Account</div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">Account Type</span></div>
+            <select id="s-actype">
+              <option value="Basic">Basic</option>
+              <option value="Savings" selected>Savings</option>
+              <option value="Current">Current</option>
+              <option value="Premium">Premium</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">No. of Products</span><span class="field-val" id="v-products">1</span></div>
+            <input type="range" id="s-products" min="1" max="4" step="1" value="1" oninput="sv('products',this.value,'')">
+            <div class="range-ends"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+          </div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">Monthly Balance</span><span class="field-val" id="v-balance">₹45,000</span></div>
+            <input type="range" id="s-balance" min="1000" max="500000" step="1000" value="45000" oninput="balanceLabel(this.value)">
+            <div class="range-ends"><span>₹1K</span><span>₹5L</span></div>
+          </div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">3-Month Balance Trend</span><span class="field-val" id="v-trend" style="color:var(--red)">-₹342</span></div>
+            <input type="range" id="s-trend" min="-5000" max="5000" step="100" value="-342" oninput="trendLabel(this.value)">
+            <div class="range-ends"><span>↓ -5K</span><span>0</span><span>↑ +5K</span></div>
+          </div>
+        </div>
+
+        <!-- BEHAVIOUR -->
+        <div class="fsec">
+          <div class="fsec-title">Behaviour</div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">Monthly Transactions</span><span class="field-val" id="v-txn">8</span></div>
+            <input type="range" id="s-txn" min="0" max="60" value="8" oninput="sv('txn',this.value,'')">
+            <div class="range-ends"><span>0</span><span>60+</span></div>
+          </div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">Weekly App Logins</span><span class="field-val" id="v-logins">1×</span></div>
+            <input type="range" id="s-logins" min="0" max="20" value="1" oninput="sv('logins',this.value,'×')">
+            <div class="range-ends"><span>0</span><span>20</span></div>
+          </div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">Complaints</span><span class="field-val" id="v-complaints">2</span></div>
+            <input type="range" id="s-complaints" min="0" max="5" step="1" value="2" oninput="sv('complaints',this.value,'')">
+            <div class="range-ends"><span>0</span><span>5</span></div>
+          </div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">Late Payments</span><span class="field-val" id="v-late">1</span></div>
+            <input type="range" id="s-late" min="0" max="4" step="1" value="1" oninput="sv('late',this.value,'')">
+            <div class="range-ends"><span>0</span><span>4</span></div>
+          </div>
+        </div>
+
+        <!-- PRODUCTS -->
+        <div class="fsec">
+          <div class="fsec-title">Services Held</div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">Mobile App</span></div>
+            <div class="toggle-row">
+              <button class="tog" id="t-app-n" onclick="tog('app',0)">No</button>
+              <button class="tog on" id="t-app-y" onclick="tog('app',1)">Yes ✓</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">Salary Deposit</span></div>
+            <div class="toggle-row">
+              <button class="tog on" id="t-sal-n" onclick="tog('sal',0)">No</button>
+              <button class="tog" id="t-sal-y" onclick="tog('sal',1)">Yes ✓</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">Credit Card</span></div>
+            <div class="toggle-row">
+              <button class="tog on" id="t-cc-n" onclick="tog('cc',0)">No</button>
+              <button class="tog" id="t-cc-y" onclick="tog('cc',1)">Yes ✓</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-top"><span class="field-label">Active Loan</span></div>
+            <div class="toggle-row">
+              <button class="tog on" id="t-ln-n" onclick="tog('ln',0)">No</button>
+              <button class="tog" id="t-ln-y" onclick="tog('ln',1)">Yes ✓</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="predict-btn" onclick="predict()">⚡ Predict Churn</button>
+      </div>
+    </div>
+
+    <!-- BATCH MODE -->
+    <div id="batch-panel" style="display:none">
+      <div class="panel-head">
+        <h2>Batch Prediction</h2>
+        <p>Upload a CSV file with multiple customers to score them all at once.</p>
+      </div>
+      <div class="batch-body">
+        <div class="upload-zone" id="drop-zone" onclick="document.getElementById('csv-input').click()"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handleDrop(event)">
+          <div class="upload-icon">📂</div>
+          <div class="upload-title">Drop CSV here or click to upload</div>
+          <div class="upload-sub">CSV must include customer columns.<br>Max 10,000 rows supported.</div>
+          <button class="sample-btn" onclick="event.stopPropagation();loadSample()">Use sample dataset (50 customers)</button>
+        </div>
+        <input type="file" id="csv-input" accept=".csv" onchange="handleFile(this.files[0])">
+
+        <div class="batch-info">
+          <strong style="color:var(--text)">Required CSV columns:</strong><br>
+          <code>age</code>, <code>tenure_months</code>, <code>num_products</code>, <code>credit_score</code>,
+          <code>monthly_balance</code>, <code>num_transactions_monthly</code>, <code>num_complaints</code>,
+          <code>has_mobile_app</code>, <code>has_credit_card</code>, <code>has_loan</code>,
+          <code>balance_trend_3m</code>, <code>login_frequency_weekly</code>, <code>late_payment_count</code>,
+          <code>salary_deposit</code>, <code>account_type</code>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ RIGHT PANEL ══ -->
+  <div class="right" id="right-panel">
+    <div class="empty" id="empty-state">
+      <div class="empty-icon">🎯</div>
+      <h3>Ready to Predict</h3>
+      <p>Fill in the customer profile or upload a CSV, then run the prediction to see results.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+const T = { app:1, sal:0, cc:0, ln:0 };
+
+// ══════════════════════════════════════════
+// MODE SWITCH
+// ══════════════════════════════════════════
+function switchMode(m) {
+  document.querySelectorAll('.mode-btn').forEach((b,i)=>b.classList.toggle('active', (m==='single'&&i===0)||(m==='batch'&&i===1)));
+  document.getElementById('single-panel').style.display = m==='single'?'':'none';
+  document.getElementById('batch-panel').style.display  = m==='batch' ?'':'none';
+  document.getElementById('right-panel').innerHTML = `<div class="empty" id="empty-state"><div class="empty-icon">🎯</div><h3>${m==='single'?'Ready to Predict':'Upload a CSV'}</h3><p>${m==='single'?'Fill in the profile and hit Predict.':'Drop a CSV file or use the sample dataset.'}</p></div>`;
+}
+
+// ══════════════════════════════════════════
+// LABEL HELPERS
+// ══════════════════════════════════════════
+function sv(id, val, suf) { document.getElementById('v-'+id).textContent = val+suf; }
+function balanceLabel(v) { document.getElementById('v-balance').textContent = '₹'+parseInt(v).toLocaleString('en-IN'); }
+function trendLabel(v) {
+  const n=parseInt(v), el=document.getElementById('v-trend');
+  el.textContent=(n>=0?'+₹':'-₹')+Math.abs(n).toLocaleString('en-IN');
+  el.style.color=n<0?'var(--red)':'var(--green)';
+}
+function tog(key, val) {
+  T[key]=val;
+  const keys={app:['t-app-n','t-app-y'],sal:['t-sal-n','t-sal-y'],cc:['t-cc-n','t-cc-y'],ln:['t-ln-n','t-ln-y']};
+  document.getElementById(keys[key][0]).classList.toggle('on',val===0);
+  document.getElementById(keys[key][1]).classList.toggle('on',val===1);
+}
+
+// ══════════════════════════════════════════
+// PRESETS
+// ══════════════════════════════════════════
+const PRESETS = {
+  happy:  {age:44,tenure:65,credit:790,actype:'Premium',products:3,balance:280000,trend:1800,txn:30,logins:9,complaints:0,late:0,app:1,sal:1,cc:1,ln:1},
+  atrisk: {age:35,tenure:14,credit:640,actype:'Savings', products:2,balance:31000, trend:-700, txn:9, logins:3,complaints:1,late:1,app:1,sal:0,cc:0,ln:0},
+  leaving:{age:28,tenure:4, credit:560,actype:'Basic',   products:1,balance:7000,  trend:-3500,txn:2, logins:1,complaints:4,late:3,app:0,sal:0,cc:0,ln:0}
+};
+function loadPreset(k) {
+  const p=PRESETS[k];
+  document.getElementById('s-age').value=p.age;         sv('age',p.age,' yrs');
+  document.getElementById('s-tenure').value=p.tenure;   sv('tenure',p.tenure,' mo');
+  document.getElementById('s-credit').value=p.credit;   sv('credit',p.credit,'');
+  document.getElementById('s-actype').value=p.actype;
+  document.getElementById('s-products').value=p.products; sv('products',p.products,'');
+  document.getElementById('s-balance').value=p.balance;   balanceLabel(p.balance);
+  document.getElementById('s-trend').value=p.trend;       trendLabel(p.trend);
+  document.getElementById('s-txn').value=p.txn;         sv('txn',p.txn,'');
+  document.getElementById('s-logins').value=p.logins;   sv('logins',p.logins,'×');
+  document.getElementById('s-complaints').value=p.complaints; sv('complaints',p.complaints,'');
+  document.getElementById('s-late').value=p.late;       sv('late',p.late,'');
+  ['app','sal','cc','ln'].forEach(k2=>tog(k2, p[k2]));
+  predict();
+}
+
+// ══════════════════════════════════════════
+// ML ENGINE
+// ══════════════════════════════════════════
+function sigmoid(x){return 1/(1+Math.exp(-x))}
+
+function engineer(d) {
+  const rfm = d.num_transactions_monthly*0.4 + d.login_frequency_weekly*0.3 + (d.monthly_balance/1000)*0.3;
+  const risk = d.num_complaints*2 + d.late_payment_count + (d.balance_trend_3m<0?1:0);
+  const eng = d.has_mobile_app + d.salary_deposit + d.has_credit_card + d.has_loan + (d.login_frequency_weekly>3?1:0);
+  const fh = (d.credit_score/850)*50 + Math.min(d.monthly_balance/500000,1)*50;
+  const atr = {Basic:0.8,Savings:0.5,Current:0.3,Premium:0.1}[d.account_type]||0.5;
+  return {...d, rfm_score:rfm, risk_index:risk, engagement_score:eng, financial_health:fh, account_type_risk:atr};
+}
+
+function modelGB(f) {
+  let s = -1.8;
+  s += f.num_products===1?0.92:f.num_products===2?0.22:-0.38;
+  s += f.tenure_months<6?0.88:f.tenure_months<12?0.55:f.tenure_months<24?0.1:-0.28;
+  s += f.num_complaints*0.4; s += f.late_payment_count*0.24;
+  s += f.balance_trend_3m<-2000?0.62:f.balance_trend_3m<-500?0.32:f.balance_trend_3m>1000?-0.24:0;
+  s -= f.salary_deposit*0.46; s -= f.has_mobile_app*0.31; s -= f.engagement_score*0.18;
+  s += f.account_type_risk*0.52; s += f.login_frequency_weekly<2?0.36:f.login_frequency_weekly>6?-0.21:0;
+  s += f.credit_score<580?0.42:f.credit_score>750?-0.31:0;
+  s -= f.rfm_score>20?0.26:0; s += f.risk_index>5?0.42:f.risk_index>3?0.21:0;
+  return sigmoid(s);
+}
+function modelRF(f) {
+  const feats=[f.num_products===1,f.tenure_months<12,f.num_complaints>=2,f.balance_trend_3m<-1000,
+    f.salary_deposit===0,f.engagement_score<=1,f.credit_score<600,f.login_frequency_weekly<2,f.account_type_risk>0.6];
+  const weights=[0.36,0.29,0.23,0.2,0.13,0.16,0.13,0.11,0.09];
+  let score=feats.reduce((s,v,i)=>s+(v?weights[i]:0),0);
+  return Math.min(0.95, Math.max(0.04, 0.05 + score * 0.82));
+}
+function modelLR(f) {
+  const z=-2.1-0.52*f.num_products-0.018*f.tenure_months-0.0025*f.credit_score
+    -0.0000008*f.monthly_balance-0.028*f.num_transactions_monthly+0.41*f.num_complaints
+    -0.32*f.has_mobile_app-0.18*f.has_credit_card-0.14*f.has_loan
+    -0.00012*f.balance_trend_3m-0.085*f.login_frequency_weekly+0.28*f.late_payment_count
+    -0.48*f.salary_deposit+0.55*f.account_type_risk+0.19*f.risk_index
+    -0.22*f.engagement_score-0.015*f.financial_health;
+  return sigmoid(z);
+}
+function modelMLP(f) {
+  const inp=[f.num_products/4,f.tenure_months/120,f.credit_score/850,f.monthly_balance/500000,
+    f.num_transactions_monthly/60,f.num_complaints/5,f.has_mobile_app,f.has_credit_card,
+    f.has_loan,(f.balance_trend_3m+5000)/10000,f.login_frequency_weekly/20,
+    f.late_payment_count/4,f.salary_deposit,f.account_type_risk,
+    f.rfm_score/100,f.risk_index/15,f.engagement_score/5,f.financial_health/100];
+  const W=[[-2.1,1.8,-1.2,0.5,-0.8,2.1,-1.5,-1.2,-0.9,1.8,-.9,1.3,-1.8,1.1,-.7,1.5,-1.4,-1.1],
+    [1.5,-1.2,0.8,-0.4,0.6,-1.6,1.1,0.9,0.7,-1.4,.7,-1.,1.4,-0.8,.5,-1.1,1.,0.8],
+    [-0.8,0.9,-2.1,1.2,-1.4,0.7,-0.6,-0.5,-0.4,0.8,-.4,.6,-0.9,0.5,-.3,.7,-0.6,-0.5],
+    [1.9,-1.5,1.,-0.6,1.1,-1.9,1.4,1.1,0.8,-1.6,.8,-1.2,1.7,-1.,.6,-1.3,1.2,1.],
+    [-1.2,1.,-0.6,0.3,-0.7,1.2,-0.9,-0.7,-0.5,1.,-.5,.7,-1.,0.6,-.4,.9,-0.7,-0.6],
+    [0.7,-0.6,0.4,-0.2,0.4,-0.7,0.5,0.4,0.3,-0.6,.3,-.4,0.6,-0.3,.2,-.5,0.4,0.3],
+    [-1.4,1.2,-0.8,0.4,-0.9,1.4,-1.,-0.8,-0.6,1.2,-.6,.9,-1.2,0.7,-.5,1.1,-0.9,-0.7],
+    [0.9,-0.7,0.5,-0.2,0.5,-0.9,0.7,0.5,0.4,-0.7,.4,-.5,0.8,-0.4,.3,-.6,0.5,0.4]];
+  const relu=x=>Math.max(0,x);
+  const h1=W.map(row=>relu(row.reduce((s,w,i)=>s+w*inp[i],0)));
+  const W2=[-1.8,1.3,-0.9,1.6,-1.,0.6,-1.3,0.8];
+  return sigmoid(W2.reduce((s,w,i)=>s+w*h1[i],-0.5)*0.6);
+}
+function modelEns(gb,rf,lr,nn){return sigmoid((-0.4+1.8*gb+1.4*rf+1.0*lr+0.9*nn)*0.85)}
+
+function runModel(raw) {
+  const f = engineer(raw);
+  const gb=modelGB(f), rf=modelRF(f), lr=modelLR(f), nn=modelMLP(f);
+  const ens=modelEns(gb,rf,lr,nn);
+  return {gb,rf,lr,nn,ens,f};
+}
+
+// ══════════════════════════════════════════
+// SINGLE PREDICT
+// ══════════════════════════════════════════
+function getInputs() {
+  return {
+    age:+document.getElementById('s-age').value,
+    tenure_months:+document.getElementById('s-tenure').value,
+    num_products:+document.getElementById('s-products').value,
+    credit_score:+document.getElementById('s-credit').value,
+    monthly_balance:+document.getElementById('s-balance').value,
+    num_transactions_monthly:+document.getElementById('s-txn').value,
+    num_complaints:+document.getElementById('s-complaints').value,
+    has_mobile_app:T.app, has_credit_card:T.cc, has_loan:T.ln,
+    balance_trend_3m:+document.getElementById('s-trend').value,
+    login_frequency_weekly:+document.getElementById('s-logins').value,
+    late_payment_count:+document.getElementById('s-late').value,
+    salary_deposit:T.sal,
+    account_type:document.getElementById('s-actype').value
+  };
+}
+
+function predict() {
+  const raw = getInputs();
+  const {gb,rf,lr,nn,ens,f} = runModel(raw);
+  renderSingle(raw, {gb,rf,lr,nn,ens}, f);
+}
+
+function renderSingle(raw, scores, f) {
+  const pct = Math.round(scores.ens*100);
+  const tier = pct<30?'low':pct<60?'medium':'high';
+  const tierLabel = {low:'LOW RISK',medium:'MEDIUM RISK',high:'HIGH RISK'}[tier];
+  const tierColor = {low:'var(--green)',medium:'var(--yellow)',high:'var(--red)'}[tier];
+
+  const headings={low:'Customer is stable — no immediate action needed.',medium:'Watch closely — send a retention offer within 14 days.',high:'Urgent! Assign a relationship manager immediately.'};
+  const actions={
+    low:`Engagement score is <strong>${f.engagement_score}/5</strong> — strong retention signals. Monitor quarterly and consider upsell for additional products.`,
+    medium:`Moderate risk detected. Key concerns: ${f.balance_trend_3m<0?'declining balance, ':''}${f.num_products<2?'single-product dependency, ':''}${f.num_complaints>0?'recent complaints.':''}  Trigger automated nurture sequence with loyalty offer.`,
+    high:`Critical churn signals: ${f.num_products===1?'only 1 product, ':''}${f.tenure_months<12?'new customer (<1yr), ':''}${f.num_complaints>=2?'multiple complaints, ':''}${f.salary_deposit===0?'no salary deposit.':''} Call within 7 days with personalised package.`
+  };
+
+  // Ring circumference = 2π×45 ≈ 282.7
+  const C=282.7, offset=C-(C*scores.ens);
+  const mColors={gb:'#58a6ff',rf:'#3fb950',lr:'#bc8cff',nn:'#ffa657',ens:tierColor};
+
+  const signals=[
+    {icon:f.num_products===1?'⚠️':'✅', name:'Products', val:`${f.num_products} product${f.num_products>1?'s':''}`, status:f.num_products===1?'danger':'safe'},
+    {icon:f.tenure_months<12?'⚠️':'✅', name:'Tenure', val:`${f.tenure_months} mo`, status:f.tenure_months<12?'danger':'safe'},
+    {icon:f.balance_trend_3m<-500?'📉':'📈', name:'Bal. Trend', val:(f.balance_trend_3m>=0?'+':'')+f.balance_trend_3m.toLocaleString('en-IN'), status:f.balance_trend_3m<-500?'danger':'safe'},
+    {icon:f.num_complaints>=2?'😡':'😊', name:'Complaints', val:`${f.num_complaints}`, status:f.num_complaints>=2?'danger':'safe'},
+    {icon:'📱', name:'App User', val:f.has_mobile_app?'Yes':'No', status:f.has_mobile_app?'safe':'danger'},
+    {icon:'💰', name:'Salary Dep.', val:f.salary_deposit?'Yes':'No', status:f.salary_deposit?'safe':'danger'},
+    {icon:'⏰', name:'Late Pmts', val:`${f.late_payment_count}`, status:f.late_payment_count>=2?'danger':f.late_payment_count===1?'neutral':'safe'},
+    {icon:'🔐', name:'Credit', val:`${f.credit_score}`, status:f.credit_score>720?'safe':f.credit_score>620?'neutral':'danger'},
+  ];
+
+  const modelRows=[
+    ['GB','Gradient Boosting',scores.gb,'#58a6ff'],
+    ['RF','Random Forest',    scores.rf,'#3fb950'],
+    ['LR','Logistic Reg.',    scores.lr,'#bc8cff'],
+    ['NN','Neural Network',   scores.nn,'#ffa657'],
+    ['ENS','Ensemble ★',     scores.ens,tierColor],
+  ];
+
+  const html=`
+<div class="score-card anim">
+  <div class="score-top">
+    <div class="prob-ring-wrap">
+      <svg viewBox="0 0 120 120">
+        <circle class="ring-track" cx="60" cy="60" r="45"/>
+        <circle class="ring-fill" cx="60" cy="60" r="45"
+          stroke="${tierColor}"
+          stroke-dasharray="${C}"
+          stroke-dashoffset="${offset}"/>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-pct" style="color:${tierColor}">${pct}%</div>
+        <div class="ring-label">CHURN</div>
+      </div>
+    </div>
+    <div class="score-info">
+      <div class="risk-pill ${tier}"><span class="pill-dot"></span>${tierLabel}</div>
+      <div class="score-heading">${headings[tier]}</div>
+      <div class="score-action ${tier}">${actions[tier]}</div>
+    </div>
+  </div>
+
+  <div class="sec-title anim anim-1">Model Votes</div>
+  <div class="votes-grid anim anim-1">
+    ${modelRows.map(([id,name,prob,col])=>`
+      <div class="vote-card${id==='ENS'?' winner':''}">
+        <div class="vote-model">${name}</div>
+        <div class="vote-pct" style="color:${col}">${Math.round(prob*100)}%</div>
+        <div class="vote-bar-bg"><div class="vote-bar" style="width:${Math.round(prob*100)}%;background:${col}"></div></div>
+        <div class="vote-verdict" style="color:${col}">${prob<0.3?'Stay':prob<0.6?'Watch':'Churn'}</div>
+      </div>`).join('')}
+  </div>
+
+  <div class="sec-title anim anim-2">Feature Signals</div>
+  <div class="signals-grid anim anim-2">
+    ${signals.map(s=>`
+      <div class="sig ${s.status}">
+        <div class="sig-icon">${s.icon}</div>
+        <div class="sig-name">${s.name}</div>
+        <div class="sig-val">${s.val}</div>
+      </div>`).join('')}
+  </div>
+
+  <div class="sec-title anim anim-3">Engineered Features</div>
+  <div class="eng-grid anim anim-3">
+    ${[['RFM Score',f.rfm_score.toFixed(1),'Activity + Balance'],['Risk Index',f.risk_index.toFixed(1),'Complaints + Trend'],['Engagement',f.engagement_score+'/5','5 signals'],['Fin. Health',Math.round(f.financial_health)+'/100','Credit + Balance']].map(([n,v,d])=>`
+      <div class="eng-card">
+        <div class="eng-name">${n}</div>
+        <div class="eng-val">${v}</div>
+        <div class="eng-desc">${d}</div>
+      </div>`).join('')}
+  </div>
+</div>`;
+
+  document.getElementById('right-panel').innerHTML=html;
+}
+
+// ══════════════════════════════════════════
+// BATCH MODE
+// ══════════════════════════════════════════
+function parseCSV(text) {
+  const lines=text.trim().split('\n');
+  const headers=lines[0].split(',').map(h=>h.trim().replace(/"/g,''));
+  return lines.slice(1).filter(l=>l.trim()).map(line=>{
+    const vals=line.split(',').map(v=>v.trim().replace(/"/g,''));
+    const row={};
+    headers.forEach((h,i)=>{row[h]=isNaN(vals[i])?vals[i]:+vals[i]});
+    return row;
+  });
+}
+
+function handleFile(file) {
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>processBatch(e.target.result);
+  reader.readAsText(file);
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('drag');
+  const file=e.dataTransfer.files[0];
+  if(file) handleFile(file);
+}
+function processBatch(csvText) {
+  const rows=parseCSV(csvText);
+  const results=rows.map((row,i)=>{
+    const d={
+      age:+row.age||35, tenure_months:+row.tenure_months||12,
+      num_products:+row.num_products||1, credit_score:+row.credit_score||650,
+      monthly_balance:+row.monthly_balance||50000,
+      num_transactions_monthly:+row.num_transactions_monthly||10,
+      num_complaints:+row.num_complaints||0,
+      has_mobile_app:+row.has_mobile_app||0, has_credit_card:+row.has_credit_card||0,
+      has_loan:+row.has_loan||0, balance_trend_3m:+row.balance_trend_3m||0,
+      login_frequency_weekly:+row.login_frequency_weekly||3,
+      late_payment_count:+row.late_payment_count||0, salary_deposit:+row.salary_deposit||0,
+      account_type:row.account_type||'Savings'
+    };
+    const {ens,f}=runModel(d);
+    const pct=Math.round(ens*100);
+    return {id:row.customer_id||`C${String(i+1).padStart(4,'0')}`,pct,tier:pct<30?'low':pct<60?'medium':'high',products:d.num_products,tenure:d.tenure_months,complaints:d.num_complaints,engagement:f.engagement_score};
+  });
+  renderBatch(results);
+}
+
+function generateSampleCSV() {
+  const header='customer_id,age,tenure_months,num_products,credit_score,monthly_balance,num_transactions_monthly,num_complaints,has_mobile_app,has_credit_card,has_loan,balance_trend_3m,login_frequency_weekly,late_payment_count,salary_deposit,account_type';
+  const types=['Basic','Savings','Current','Premium'];
+  const rows=Array.from({length:50},(_,i)=>{
+    const np=Math.random()<0.45?1:Math.random()<0.6?2:Math.random()<0.7?3:4;
+    const tm=Math.floor(Math.random()<0.3?Math.random()*11+1:Math.random()*108+12);
+    const nc=Math.random()<0.55?0:Math.random()<0.45?1:Math.random()<0.5?2:Math.random()<0.5?3:Math.random()<0.5?4:5;
+    return `C${String(i+1).padStart(4,'0')},${Math.floor(Math.random()*50+22)},${tm},${np},${Math.floor(Math.random()*400+450)},${Math.floor(Math.random()*300000+5000)},${Math.floor(Math.random()*50+2)},${nc},${Math.random()<0.65?1:0},${Math.random()<0.55?1:0},${Math.random()<0.45?1:0},${Math.floor(Math.random()*8000-4000)},${Math.floor(Math.random()*15+1)},${Math.random()<0.6?0:Math.random()<0.5?1:Math.random()<0.5?2:Math.random()<0.5?3:4},${Math.random()<0.6?1:0},${types[Math.floor(Math.random()*4)]}`;
+  });
+  return header+'\n'+rows.join('\n');
+}
+
+function loadSample() {
+  processBatch(generateSampleCSV());
+}
+
+function renderBatch(results) {
+  const high=results.filter(r=>r.tier==='high').length;
+  const med=results.filter(r=>r.tier==='medium').length;
+  const low=results.filter(r=>r.tier==='low').length;
+  const avgPct=Math.round(results.reduce((s,r)=>s+r.pct,0)/results.length);
+  const sorted=[...results].sort((a,b)=>b.pct-a.pct);
+
+  const html=`
+<div class="batch-results anim">
+  <div class="batch-header">
+    <h3>${results.length} Customers Scored</h3>
+    <div class="batch-stats">
+      <div class="bstat"><div class="bstat-val" style="color:var(--blue)">${avgPct}%</div><div class="bstat-lbl">Avg Risk</div></div>
+      <div class="bstat"><div class="bstat-val" style="color:var(--red)">${high}</div><div class="bstat-lbl">High</div></div>
+      <div class="bstat"><div class="bstat-val" style="color:var(--yellow)">${med}</div><div class="bstat-lbl">Medium</div></div>
+      <div class="bstat"><div class="bstat-val" style="color:var(--green)">${low}</div><div class="bstat-lbl">Low</div></div>
+    </div>
+  </div>
+  <div class="batch-summary">
+    <div class="bsum high"><div class="bsum-count">${high}</div><div class="bsum-label" style="color:var(--red)">🔴 High Risk</div></div>
+    <div class="bsum med"><div class="bsum-count">${med}</div><div class="bsum-label" style="color:var(--yellow)">🟡 Medium Risk</div></div>
+    <div class="bsum low"><div class="bsum-count">${low}</div><div class="bsum-label" style="color:var(--green)">🟢 Low Risk</div></div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Customer ID</th><th>Churn %</th><th>Risk Tier</th><th>Products</th><th>Tenure</th><th>Complaints</th><th>Engagement</th></tr></thead>
+      <tbody>
+        ${sorted.map(r=>`
+          <tr>
+            <td style="font-family:'IBM Plex Mono',monospace;color:var(--blue)">${r.id}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div style="width:60px;height:4px;background:var(--border2);border-radius:2px;overflow:hidden">
+                  <div style="height:100%;width:${r.pct}%;background:${r.tier==='high'?'var(--red)':r.tier==='medium'?'var(--yellow)':'var(--green)'};border-radius:2px"></div>
+                </div>
+                <span style="font-family:'IBM Plex Mono',monospace;font-weight:600;color:${r.tier==='high'?'var(--red)':r.tier==='medium'?'var(--yellow)':'var(--green)'}">${r.pct}%</span>
+              </div>
+            </td>
+            <td><span class="chip ${r.tier}"><span class="chip-dot"></span>${r.tier.toUpperCase()}</span></td>
+            <td style="font-family:'IBM Plex Mono',monospace">${r.products}</td>
+            <td style="font-family:'IBM Plex Mono',monospace">${r.tenure} mo</td>
+            <td style="font-family:'IBM Plex Mono',monospace;color:${r.complaints>=2?'var(--red)':'var(--text)'}">${r.complaints}</td>
+            <td>
+              <div style="display:flex;gap:2px">${Array.from({length:5},(_,i)=>`<div style="width:10px;height:10px;border-radius:2px;background:${i<r.engagement?'var(--blue)':'var(--border2)'}"></div>`).join('')}</div>
+            </td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+  <button class="export-btn" onclick="exportCSV(${JSON.stringify(sorted).replace(/</g,'&lt;')})">⬇ Export Results as CSV</button>
+</div>`;
+  document.getElementById('right-panel').innerHTML=html;
+}
+
+function exportCSV(data) {
+  const rows=['customer_id,churn_probability,risk_tier,products,tenure_months,complaints,engagement_score'];
+  data.forEach(r=>rows.push(`${r.id},${r.pct}%,${r.tier},${r.products},${r.tenure},${r.complaints},${r.engagement}`));
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='churn_predictions.csv'; a.click();
+}
+</script>
+</body>
+</html>
